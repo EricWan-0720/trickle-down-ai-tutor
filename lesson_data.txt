@@ -1,0 +1,99 @@
+LESSON: Diversification — Don't Put All Your Eggs in One Basket
+
+====================================================================
+LEARNING OBJECTIVES
+====================================================================
+By the end of this lesson, the student will be able to:
+- Understand the meaning of diversification.
+- Explain how diversification can reduce concentration risk.
+- Recognise the limitations of diversification.
+- Calculate simple portfolio losses.
+
+====================================================================
+1. WHAT IS DIVERSIFICATION?
+====================================================================
+Diversification means spreading your investments across different assets,
+so that your portfolio is less dependent on the performance of a single
+investment.
+
+A simple analogy: if you place all your eggs in one basket and that basket
+breaks, you could lose everything. Using several baskets reduces the impact
+of losing one basket.
+
+====================================================================
+2. WHY DOES DIVERSIFICATION REDUCE CONCENTRATION RISK?
+====================================================================
+Different investments may perform differently. When one company loses value,
+other investments may remain stable or increase in value. This reduces the
+effect of a single loss on the whole portfolio.
+
+Concentration risk is the risk that comes from relying heavily on one
+investment. Diversification spreads that exposure so that no single
+investment can dominate the outcome.
+
+====================================================================
+3. LIMITATIONS OF DIVERSIFICATION
+====================================================================
+Diversification does NOT eliminate all investment risks and does NOT
+guarantee profits. It mainly reduces company-specific (unsystematic) risk.
+Broader market (systematic) risk remains: if the whole market falls, a
+diversified portfolio can still lose value.
+
+Example: if all five companies in Portfolio B fell by 10%, the portfolio
+would also lose 10% of its value, leaving £90.
+
+====================================================================
+4. HOW DIVERSIFICATION WORKS IN A SIMPLE PORTFOLIO
+====================================================================
+CASE STUDY — "What happens when one company loses value?"
+
+NOTE: In the product flow, the STUDENT supplies the portfolio numbers as input
+(e.g. "Portfolio A: £100 in Company A; Portfolio B: £20 in each of 5 companies;
+Company A falls 50%"), and the tutor analyses those numbers and computes the
+result. The case below is the reference scenario.
+
+Two students each have £100 to invest in a fictional market.
+
+Portfolio A — Concentrated portfolio:
+  - Company A: £100
+  - Total: £100
+
+Portfolio B — Diversified portfolio:
+  - Company A: £20
+  - Company B: £20
+  - Company C: £20
+  - Company D: £20
+  - Company E: £20
+  - Total: £100
+
+MARKET EVENT:
+  Company A's share price falls by 50%.
+  The share prices of the other four companies remain unchanged.
+
+RESULTS:
+  - Portfolio A: initial £100, loss £50, remaining value £50, percentage loss 50%.
+  - Portfolio B: initial £100, loss £10, remaining value £90, percentage loss 10%.
+
+CALCULATION:
+  - Portfolio A: £100 x 50% = £50 lost. Remaining value = £100 - £50 = £50.
+  - Portfolio B: Company A loss = £20 x 50% = £10. The other £80 is unchanged.
+    Remaining value = £100 - £10 = £90.
+
+KEY TAKEAWAY:
+Diversification can reduce the impact of a single company's poor performance,
+but it cannot eliminate all investment risks.
+
+DISCLAIMER:
+This is a hypothetical example for educational purposes. It does not
+represent actual investment performance. "Company A" (and Companies B-E)
+are fictional companies created for this lesson; they have no real market
+price or data.
+
+====================================================================
+VERIFIED LEARNING RESOURCES (supplied and verified — cite only these)
+====================================================================
+Source 1: Investor.gov — Asset Allocation and Diversification
+https://www.investor.gov/introduction-investing/getting-started/asset-allocation
+
+Source 2: Investor.gov — Diversify Your Investments
+https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments

@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local scratch / state
+.home/
+.video/
+.tunnel.log
+.pw-browsers/
+
+# Videos (large, not needed for the deployed website)
+demo_video.webm
+demo_video.mp4
+
+# Raw logo sources (the app only uses the cropped transparent PNG)
+logo.png
+logo_clean.png
+final logo.png
+
+# macOS
+.DS_Store

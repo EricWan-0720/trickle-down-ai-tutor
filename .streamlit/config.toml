@@ -1,0 +1,9 @@
+[theme]
+# Brand colours (from the Trickle-Down logo)
+primaryColor = "#027A69"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#E3F2EE"
+textColor = "#092A40"
+
+[server]
+headless = true
