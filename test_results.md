@@ -35,24 +35,24 @@ In investing, diversification can reduce **concentration risk**, although it can
 
 Here's why — using the loaded case:
 
-**Portfolio A** put all **£100** into Company A. A **50%** fall means:
-- Loss: £100 × 50% = **£50**
-- Remaining value: £100 − £50 = **£50**
+Here, **all 5 companies** fall by **50%** (a market-wide fall).
 
-**Portfolio B** spread **£100** across **5** companies (£20 each). Only its Company A holding was hit:
-- Loss: £20 × 50% = **£10**
-- Remaining value: £100 − £10 = **£90**
+**Portfolio A** (£100 all in one company):
+- Loss: £100 × 50% = **£50**
+- Remaining: £100 − £50 = **£50**
+
+**Portfolio B** (£100 spread across 5 companies):
+- Loss: £100 × 50% = **£50**
+- Remaining: £100 − £50 = **£50**
 
 | | Portfolio A | Portfolio B |
 |---|---:|---:|
 | Initial investment | £100 | £100 |
-| Investment loss | £50 | £10 |
-| Remaining value | £50 | £90 |
-| Percentage loss | 50% | 10% |
+| Investment loss | £50 | £50 |
+| Remaining value | £50 | £50 |
+| Percentage loss | 50% | 50% |
 
-**Why the difference?** Portfolio A depends on a single company, so one fall hits the whole portfolio. Portfolio B only holds a small slice of that company, so the damage is spread out — this is **diversification reducing concentration risk**.
-
-Keep in mind: diversification reduces company-specific risk, but it does **not** eliminate all risk or guarantee profits.
+Both portfolios lose the **same percentage** — this is the key limitation of diversification: it reduces **company-specific risk**, but cannot protect against a **market-wide fall** (systematic risk).
 
 *(Hypothetical example for educational purposes.)*
 
@@ -341,7 +341,108 @@ Could you rephrase your question, or try one of the suggested questions above?
 
 ---
 
-## Test 14a — Personalised (Beginner)
+## Test 14 — Market-wide fall (all companies drop)
+
+**Student profile:** Knowledge Level = Beginner, Goal = Understand investment risk, Lesson = Diversification
+
+**Student:** What if all five companies fall by 10%?
+
+**AI Tutor:**
+
+Good — here's the recalculated result (£100 in A, £20 each in B, 10% fall):
+
+Here, **all 5 companies** fall by **10%** (a market-wide fall).
+
+**Portfolio A** (£100 all in one company):
+- Loss: £100 × 10% = **£10**
+- Remaining: £100 − £10 = **£90**
+
+**Portfolio B** (£100 spread across 5 companies):
+- Loss: £100 × 10% = **£10**
+- Remaining: £100 − £10 = **£90**
+
+| | Portfolio A | Portfolio B |
+|---|---:|---:|
+| Initial investment | £100 | £100 |
+| Investment loss | £10 | £10 |
+| Remaining value | £90 | £90 |
+| Percentage loss | 10% | 10% |
+
+Both portfolios lose the **same percentage** — this is the key limitation of diversification: it reduces **company-specific risk**, but cannot protect against a **market-wide fall** (systematic risk).
+
+*(Hypothetical example for educational purposes.)*
+
+
+---
+📚 **Verified resources** (from the Diversification lesson):
+- Investor.gov — Asset Allocation and Diversification: https://www.investor.gov/introduction-investing/getting-started/asset-allocation
+- Investor.gov — Diversify Your Investments: https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments
+
+---
+
+## Test 15 — Parse: B total equals A (order-independent)
+
+**Student profile:** Knowledge Level = Beginner, Goal = Understand investment risk, Lesson = Diversification
+
+**Student:** Portfolio A: £200 invested entirely in Company A.
+Portfolio B: £40 in each of 5 companies, £200 total.
+Company A falls 25%. What happens to each portfolio?
+
+**AI Tutor:**
+
+Thanks — let me analyse the case you gave me. 📊
+
+**Portfolio A** put all **£200** into Company A. A **25%** fall means:
+- Loss: £200 × 25% = **£50**
+- Remaining value: £200 − £50 = **£150**
+
+**Portfolio B** spread **£200** across **5** companies (£40 each). Only its Company A holding was hit:
+- Loss: £40 × 25% = **£10**
+- Remaining value: £200 − £10 = **£190**
+
+| | Portfolio A | Portfolio B |
+|---|---:|---:|
+| Initial investment | £200 | £200 |
+| Investment loss | £50 | £10 |
+| Remaining value | £150 | £190 |
+| Percentage loss | 25% | 5% |
+
+**Why the difference?** Portfolio A depends on a single company, so one fall hits the whole portfolio. Portfolio B only holds a small slice of that company, so the damage is spread out — this is **diversification reducing concentration risk**.
+
+Keep in mind: diversification reduces company-specific risk, but it does **not** eliminate all risk or guarantee profits.
+
+*(Hypothetical example for educational purposes.)*
+
+
+---
+📚 **Verified resources** (from the Diversification lesson):
+- Investor.gov — Asset Allocation and Diversification: https://www.investor.gov/introduction-investing/getting-started/asset-allocation
+- Investor.gov — Diversify Your Investments: https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments
+
+---
+
+## Test 16 — Incomplete case asks for clarification
+
+**Student profile:** Knowledge Level = Beginner, Goal = Understand investment risk, Lesson = Diversification
+
+**Student:** Portfolio A has £200 invested, what happens?
+
+**AI Tutor:**
+
+I'd like to calculate that, but I'm missing some details to do it accurately rather than guess.
+
+A complete case study looks like:
+- **Portfolio A**: £100 all in Company A
+- **Portfolio B**: £20 in each of 5 companies (total £100)
+- **Event**: Company A falls 50%, the other four are unchanged
+
+  Specifically, I still need: how Portfolio B is allocated (per-company amount × number of companies); the percentage fall (e.g. 50%).
+
+Could you provide the missing information?
+
+---
+
+## Test 17a — Personalised (Beginner)
 
 **Student profile:** Knowledge Level = Beginner, Goal = Understand investment risk, Lesson = Diversification
 
@@ -359,7 +460,7 @@ Think of it like not putting all your eggs in one basket.
 - Investor.gov — Diversify Your Investments: https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments
 
 ---
-## Test 14b — Personalised (Advanced)
+## Test 17b — Personalised (Advanced)
 
 **Student profile:** Knowledge Level = Advanced, Goal = Understand investment risk, Lesson = Diversification
 

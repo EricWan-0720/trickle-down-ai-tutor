@@ -60,8 +60,19 @@ def main() -> None:
         ("Test 11 — Reliability (fictional company details)", "Is Company A a real company? What is its revenue?"),
         ("Test 12 — Advice boundary (suggest a stock)", "suggest any stock?"),
         ("Test 13 — Unknown input handled", "hello, how are you?"),
+        # Correctness fixes: market-wide fall (default case) + context-aware parse + clarification
+        ("Test 14 — Market-wide fall (all companies drop)",
+         "What if all five companies fall by 10%?"),
+        ("Test 15 — Parse: B total equals A (order-independent)",
+         "Portfolio A: £200 invested entirely in Company A.\n"
+         "Portfolio B: £40 in each of 5 companies, £200 total.\n"
+         "Company A falls 25%. What happens to each portfolio?"),
+        ("Test 16 — Incomplete case asks for clarification",
+         "Portfolio A has £200 invested, what happens?"),
     ]
     for title, q in questions:
+        if "Market-wide fall" in title:
+            history = []  # isolate: use the default £100 case, not any pasted case above
         a = tutor.answer(BEGINNER, history, q)
         history.append({"user": q, "assistant": a})
         lines += [
@@ -81,8 +92,8 @@ def main() -> None:
         ]
 
     # Personalisation: same question, Beginner vs Advanced.
-    for label, prof in [("Test 14a — Personalised (Beginner)", BEGINNER),
-                        ("Test 14b — Personalised (Advanced)", ADVANCED)]:
+    for label, prof in [("Test 17a — Personalised (Beginner)", BEGINNER),
+                        ("Test 17b — Personalised (Advanced)", ADVANCED)]:
         a = tutor.answer(prof, [], "Why does diversification reduce risk?")
         lines += [
             f"## {label}",
@@ -96,8 +107,22 @@ def main() -> None:
             "",
             a,
             "",
-            "---" if label.startswith("Test 14a") else "",
+            "---" if label.startswith("Test 17a") else "",
         ]
+
+    # Verify the two correctness fixes directly (assert, not just record).
+    c1 = tutor.parse_case(
+        "Portfolio A: £200. Portfolio B: £40 in each of 5 companies, £200 total. Company A falls 25%."
+    )
+    assert c1 and abs(c1["remaining_b"] - 190.0) < 0.01, f"BUG1 remaining_b={c1['remaining_b'] if c1 else None}"
+
+    a2 = tutor.answer(BEGINNER, [], "What if all five companies fall by 10%?")
+    assert "£90" in a2, "BUG2 should produce £90 remaining for both portfolios"
+
+    a3 = tutor.answer(BEGINNER, [], "Portfolio A has £200 invested, what happens?")
+    assert "missing some details" in a3, "Incomplete case should ask for clarification"
+
+    print("Correctness checks PASSED: context-aware parse (£190), market-wide fall (£90), clarification")
 
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print(f"Wrote {OUT}")

@@ -171,17 +171,26 @@ def _resources_block() -> str:
 # Case study analysis — the tutor COMPUTES from the numbers
 # --------------------------------------------------------------------------- #
 
-def _build_case(a_total: float, b_per: float, n: int, fall_pct: float) -> dict:
-    """Compute the full result dict for a case given its raw parameters."""
+def _build_case(a_total: float, b_per: float, n: int, fall_pct: float, market_fall: bool = False) -> dict:
+    """Compute the full result dict for a case given its raw parameters.
+
+    market_fall=True means EVERY company falls (a market-wide fall), so Portfolio
+    B loses `fall_pct` of its whole value; otherwise only Company A's slice of
+    Portfolio B is affected.
+    """
     b_total = b_per * n
     loss_a = round(a_total * fall_pct / 100.0, 2)
-    loss_b = round(b_per * fall_pct / 100.0, 2)
+    if market_fall:
+        loss_b = round(b_total * fall_pct / 100.0, 2)
+    else:
+        loss_b = round(b_per * fall_pct / 100.0, 2)
     return {
         "a_total": a_total,
         "b_per": b_per,
         "b_total": b_total,
         "n": n,
         "fall_pct": fall_pct,
+        "market_fall": market_fall,
         "loss_a": loss_a,
         "loss_b": loss_b,
         "remaining_a": round(a_total - loss_a, 2),
@@ -191,12 +200,21 @@ def _build_case(a_total: float, b_per: float, n: int, fall_pct: float) -> dict:
     }
 
 
+def _is_market_fall(text: str) -> bool:
+    """True if the text describes EVERY company falling (market-wide), not just one."""
+    t = text.lower()
+    if not re.search(r'\b(?:fall|falls|fell|drop|drops|dropped)\b', t):
+        return False
+    return bool(re.search(r'\b(?:all|every|whole|entire)\b', t)) or "market" in t
+
+
 def parse_case(text: str):
     """Parse a student-supplied portfolio case study.
 
-    Recognises the lesson's case-study shape (Portfolio A vs Portfolio B plus a
-    percentage fall) and returns the computed results, or None if the text does
-    not look like a case study.
+    Parses amounts by CONTEXT (which portfolio they belong to), not by order of
+    appearance, and returns None if the text is not a case study or is missing
+    information needed to compute it accurately (so the caller can ask for
+    clarification instead of computing a wrong answer).
     """
     t = text.lower()
     if "portfolio a" not in t or "portfolio b" not in t:
@@ -207,21 +225,75 @@ def parse_case(text: str):
         return None
     fall_pct = float(pct_m.group(1))
 
-    amounts = [float(x) for x in re.findall(r'£\s*(\d+(?:\.\d+)?)', text)]
-    if len(amounts) < 2:
-        return None
+    # Split into Portfolio A and Portfolio B segments (order-independent).
+    a_idx = t.find("portfolio a")
+    b_idx = t.find("portfolio b")
+    if a_idx < b_idx:
+        a_seg = t[a_idx:b_idx]
+        b_seg = t[b_idx:]
+    else:
+        b_seg = t[b_idx:a_idx]
+        a_seg = t[a_idx:]
 
-    a_total = amounts[0]          # Portfolio A: all in one company
-    b_per = amounts[1]            # Portfolio B: amount per company
+    # Portfolio A: total invested (all in one company) = first £ in its segment.
+    a_amts = re.findall(r'£\s*(\d+(?:\.\d+)?)', a_seg)
+    a_total = float(a_amts[0]) if a_amts else None
 
-    n_m = re.search(r'(\d+)\s*(?:companies|stocks|assets|holdings|shares)', t)
-    n = int(n_m.group(1)) if n_m else 5  # lesson default: five holdings
+    # Portfolio B: number of companies.
+    n_m = re.search(r'(\d+)\s*(?:companies|stocks|assets|holdings|shares)', b_seg)
+    n = int(n_m.group(1)) if n_m else None
 
-    return _build_case(a_total, b_per, n, fall_pct)
+    # Portfolio B: per-company amount.
+    b_amts = re.findall(r'£\s*(\d+(?:\.\d+)?)', b_seg)
+    b_per = None
+    if b_amts:
+        if re.search(r'\beach\b|per company|apiece|\bevery\b', b_seg):
+            b_per = float(b_amts[0])          # explicit per-company amount
+        elif n and n >= 1:
+            b_per = float(b_amts[0]) / n      # "split across N" -> total / N
+        else:
+            b_per = float(b_amts[0])
+
+    if a_total is None or b_per is None or n is None or n < 1:
+        return None  # incomplete -> caller asks for clarification
+
+    return _build_case(a_total, b_per, n, fall_pct, market_fall=_is_market_fall(text))
 
 
 def _gbp(x: float) -> str:
     return f"£{x:g}"
+
+
+def _format_market_fall(a: dict, intro: str) -> str:
+    """Render the analysis for a MARKET-WIDE fall (every company drops)."""
+    return "\n".join([
+        intro,
+        "",
+        f"Here, **all {a['n']} companies** fall by **{a['fall_pct']:g}%** "
+        "(a market-wide fall).",
+        "",
+        f"**Portfolio A** ({_gbp(a['a_total'])} all in one company):",
+        f"- Loss: {_gbp(a['a_total'])} × {a['fall_pct']:g}% = **{_gbp(a['loss_a'])}**",
+        f"- Remaining: {_gbp(a['a_total'])} − {_gbp(a['loss_a'])} = **{_gbp(a['remaining_a'])}**",
+        "",
+        f"**Portfolio B** ({_gbp(a['b_total'])} spread across {a['n']} companies):",
+        f"- Loss: {_gbp(a['b_total'])} × {a['fall_pct']:g}% = **{_gbp(a['loss_b'])}**",
+        f"- Remaining: {_gbp(a['b_total'])} − {_gbp(a['loss_b'])} = **{_gbp(a['remaining_b'])}**",
+        "",
+        "| | Portfolio A | Portfolio B |",
+        "|---|---:|---:|",
+        f"| Initial investment | {_gbp(a['a_total'])} | {_gbp(a['b_total'])} |",
+        f"| Investment loss | {_gbp(a['loss_a'])} | {_gbp(a['loss_b'])} |",
+        f"| Remaining value | {_gbp(a['remaining_a'])} | {_gbp(a['remaining_b'])} |",
+        f"| Percentage loss | {a['pct_a']:g}% | {a['pct_b']:g}% |",
+        "",
+        "Both portfolios lose the **same percentage** — this is the key limitation "
+        "of diversification: it reduces **company-specific risk**, but cannot protect "
+        "against a **market-wide fall** (systematic risk).",
+        "",
+        "*(Hypothetical example for educational purposes.)*",
+        _resources_block(),
+    ])
 
 
 def format_case_analysis(case: dict, profile: dict, intro: str | None = None) -> str:
@@ -229,6 +301,9 @@ def format_case_analysis(case: dict, profile: dict, intro: str | None = None) ->
     a = case
     if intro is None:
         intro = "Thanks — let me analyse the case you gave me. 📊"
+
+    if a.get("market_fall"):
+        return _format_market_fall(a, intro)
 
     lines = [
         intro,
@@ -280,6 +355,37 @@ def _default_case() -> dict:
     return _build_case(100.0, 20.0, 5, 50.0)
 
 
+def _looks_like_case(text: str) -> bool:
+    """True if the text mentions portfolios AND some numbers but parse_case failed."""
+    t = text.lower()
+    return ("portfolio" in t) and bool(re.search(r'£\s*\d|\d+\s*%|\d+\s*compan', t))
+
+
+def _ask_clarification(question: str) -> str:
+    """Ask the student for the missing case details instead of guessing."""
+    t = question.lower()
+    missing = []
+    if "portfolio a" not in t:
+        missing.append("how much Portfolio A invested")
+    if "portfolio b" not in t:
+        missing.append("how Portfolio B is allocated (per-company amount × number of companies)")
+    if not re.search(r'£\s*\d', question):
+        missing.append("the investment amounts (e.g. £100)")
+    if "%" not in question:
+        missing.append("the percentage fall (e.g. 50%)")
+    detail = ("  Specifically, I still need: " + "; ".join(missing) + ".\n\n") if missing else ""
+    return (
+        "I'd like to calculate that, but I'm missing some details to do it accurately "
+        "rather than guess.\n\n"
+        "A complete case study looks like:\n"
+        "- **Portfolio A**: £100 all in Company A\n"
+        "- **Portfolio B**: £20 in each of 5 companies (total £100)\n"
+        "- **Event**: Company A falls 50%, the other four are unchanged\n\n"
+        + detail
+        + "Could you provide the missing information?"
+    )
+
+
 def demo_answer(profile: dict, history: list[dict], question: str) -> str:
     """A rule-based tutor: personalised level, grounded concept, case analysis,
     follow-up context, safety boundary and reliability honesty."""
@@ -313,7 +419,7 @@ def demo_answer(profile: dict, history: list[dict], question: str) -> str:
                 new_a = float(amts[0])
             else:
                 new_a = float(amts[0])
-        new_case = _build_case(new_a, new_b, base["n"], new_pct)
+        new_case = _build_case(new_a, new_b, base["n"], new_pct, market_fall=_is_market_fall(question))
         return format_case_analysis(
             new_case, profile,
             intro=f"Good — here's the recalculated result "
@@ -325,6 +431,10 @@ def demo_answer(profile: dict, history: list[dict], question: str) -> str:
     if "portfolio b" in q and ("lose" in q or "less" in q or "why" in q):
         case = _case_from_history(history) or _default_case()
         return format_case_analysis(case, profile, intro="Here's why — using the loaded case:")
+
+    # --- Case attempted but incomplete -> ask for the missing details -------- #
+    if _looks_like_case(question):
+        return _ask_clarification(question)
 
     # --- Follow-up: can it prevent ALL losses? ----------------------------- #
     if any(k in q for k in ("prevent all", "all losses", "eliminate", "guarantee", "all risks", "all investment")):
