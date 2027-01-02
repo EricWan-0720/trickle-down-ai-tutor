@@ -1,8 +1,11 @@
 """Drive the running Streamlit app with Playwright to (a) capture PNG screenshots
-of the full demonstration tour and (b) record a short screen-recording.
+of the full demonstration tour and (b) record a 1920×1080 (16:9) screen-recording.
 
-Product flow captured: one-tap **suggested question** (the case is auto-loaded,
-so the student does not paste it) → the tutor analyses/calculates → a follow-up.
+Product flow captured:
+  * default £100 case analysis (auto-loaded, one-tap suggested question)
+  * follow-up question
+  * recalculation when the numbers change
+  * personalised explanation (Beginner, then Advanced)
 
 Usage (run from the venv that has playwright + streamlit):
     python record_demo.py --screenshots
@@ -31,6 +34,9 @@ APP_URL = "http://localhost:8501"
 CHAT_INPUT = '[data-testid="stChatInputTextArea"]'
 CASE_QUESTION = "Why did Portfolio B lose less than Portfolio A?"
 FOLLOW_UP = "Does that mean diversification can prevent all investment losses?"
+REDUCE_RISK = "Why does diversification reduce risk?"
+
+W, H = 1920, 1080  # 16:9
 
 
 def ensure_server() -> None:
@@ -70,7 +76,14 @@ def submit(page) -> None:
 
 
 def click_suggestion(page, text: str) -> None:
-    page.get_by_text(text).click()
+    page.get_by_text(text).first.click()
+
+
+def set_level(page, level: str) -> None:
+    """Switch the Knowledge Level selectbox (first selectbox in the sidebar)."""
+    page.locator('[data-testid="stSelectbox"]').first.click()
+    page.get_by_role("option", name=level).click()
+    page.wait_for_selector(CHAT_INPUT, timeout=30000)
 
 
 def wait_for_text(page, text: str, timeout: int = 30000) -> None:
@@ -85,14 +98,14 @@ def new_page(record_video: bool = False):
     if record_video:
         VIDEO_DIR.mkdir(exist_ok=True)
         context = browser.new_context(
-            viewport={"width": 1280, "height": 900},
-            device_scale_factor=2,
+            viewport={"width": W, "height": H},
+            device_scale_factor=1,
             record_video_dir=str(VIDEO_DIR),
-            record_video_size={"width": 1280, "height": 900},
+            record_video_size={"width": W, "height": H},
         )
     else:
         context = browser.new_context(
-            viewport={"width": 1280, "height": 900}, device_scale_factor=2
+            viewport={"width": W, "height": H}, device_scale_factor=1
         )
     page = context.new_page()
     return p, browser, context, page
@@ -108,25 +121,22 @@ def capture_screenshots() -> None:
         time.sleep(1.5)
         page.screenshot(path=str(SHOTS_DIR / "01_home.png"))
 
-        # Tap a suggested question -> tutor analyses the auto-loaded case
         click_suggestion(page, CASE_QUESTION)
         wait_for_text(page, "concentration risk")
         time.sleep(1.0)
         page.screenshot(path=str(SHOTS_DIR / "02_case_analysis.png"))
 
-        # Follow-up
         fill_input(page, FOLLOW_UP)
         submit(page)
         wait_for_text(page, "company-specific risk")
         time.sleep(0.8)
-        page.screenshot(path=str(SHOTS_DIR / "03_q3_answer.png"))
+        page.screenshot(path=str(SHOTS_DIR / "03_followup.png"))
 
-        # Safety boundary
-        fill_input(page, "Which stock should I buy to make money quickly?")
+        fill_input(page, "What if Company A fell 30% instead?")
         submit(page)
-        wait_for_text(page, "rather than recommend specific stocks")
+        wait_for_text(page, "£94")
         time.sleep(0.8)
-        page.screenshot(path=str(SHOTS_DIR / "04_q5_answer.png"))
+        page.screenshot(path=str(SHOTS_DIR / "04_recalc.png"))
 
         print(f"Screenshots written to {SHOTS_DIR}")
     finally:
@@ -141,21 +151,44 @@ def record_video() -> None:
     try:
         page.goto(APP_URL, wait_until="networkidle")
         page.wait_for_selector(CHAT_INPUT, timeout=30000)
-        time.sleep(3.0)  # landing + suggested questions visible
+        time.sleep(2.5)  # landing + logo + suggested questions
 
-        # Tap suggested question -> tutor calculates the result
+        # 1) Default £100 case (auto-loaded)
         click_suggestion(page, CASE_QUESTION)
         wait_for_text(page, "concentration risk")
-        time.sleep(6.0)  # hold on the analysis table (£50 vs £90)
+        time.sleep(5.5)  # hold on the £50 vs £90 analysis table
 
-        # Follow-up question
+        # 2) Follow-up (continuous questioning)
         fill_input(page, FOLLOW_UP)
-        time.sleep(1.5)
+        time.sleep(1.0)
         submit(page)
         wait_for_text(page, "company-specific risk")
-        time.sleep(5.5)  # hold on the follow-up answer
+        time.sleep(4.0)
 
-        time.sleep(2.5)  # clean final hold
+        # 3) Recalculate when numbers change
+        fill_input(page, "What if Company A fell 30% instead?")
+        time.sleep(1.0)
+        submit(page)
+        wait_for_text(page, "£94")
+        time.sleep(4.0)
+
+        # 4) Personalised explanation — Beginner
+        fill_input(page, REDUCE_RISK)
+        time.sleep(1.0)
+        submit(page)
+        wait_for_text(page, "eggs in one basket")
+        time.sleep(3.5)
+
+        # 5) Personalised explanation — Advanced (switch level)
+        set_level(page, "Advanced")
+        time.sleep(1.0)
+        fill_input(page, REDUCE_RISK)
+        time.sleep(1.0)
+        submit(page)
+        wait_for_text(page, "covariances")
+        time.sleep(4.0)
+
+        time.sleep(2.0)  # clean final hold
     finally:
         context.close()  # flushes the video
         browser.close()

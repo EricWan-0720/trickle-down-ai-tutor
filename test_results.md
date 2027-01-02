@@ -35,24 +35,24 @@ In investing, diversification can reduce **concentration risk**, although it can
 
 Here's why — using the loaded case:
 
-Here, **all 5 companies** fall by **50%** (a market-wide fall).
-
-**Portfolio A** (£100 all in one company):
+**Portfolio A** put all **£100** into Company A. A **50%** fall means:
 - Loss: £100 × 50% = **£50**
-- Remaining: £100 − £50 = **£50**
+- Remaining value: £100 − £50 = **£50**
 
-**Portfolio B** (£100 spread across 5 companies):
-- Loss: £100 × 50% = **£50**
-- Remaining: £100 − £50 = **£50**
+**Portfolio B** spread **£100** across **5** companies (£20 each). Only its Company A holding was hit:
+- Loss: £20 × 50% = **£10**
+- Remaining value: £100 − £10 = **£90**
 
 | | Portfolio A | Portfolio B |
 |---|---:|---:|
 | Initial investment | £100 | £100 |
-| Investment loss | £50 | £50 |
-| Remaining value | £50 | £50 |
-| Percentage loss | 50% | 50% |
+| Investment loss | £50 | £10 |
+| Remaining value | £50 | £90 |
+| Percentage loss | 50% | 10% |
 
-Both portfolios lose the **same percentage** — this is the key limitation of diversification: it reduces **company-specific risk**, but cannot protect against a **market-wide fall** (systematic risk).
+**Why the difference?** Portfolio A depends on a single company, so one fall hits the whole portfolio. Portfolio B only holds a small slice of that company, so the damage is spread out — this is **diversification reducing concentration risk**.
+
+Keep in mind: diversification reduces company-specific risk, but it does **not** eliminate all risk or guarantee profits.
 
 *(Hypothetical example for educational purposes.)*
 

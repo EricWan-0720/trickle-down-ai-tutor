@@ -201,11 +201,20 @@ def _build_case(a_total: float, b_per: float, n: int, fall_pct: float, market_fa
 
 
 def _is_market_fall(text: str) -> bool:
-    """True if the text describes EVERY company falling (market-wide), not just one."""
+    """True if the text describes EVERY company falling (market-wide), not just one.
+
+    Avoids matching the "Market event:" section header in the lesson text.
+    """
     t = text.lower()
     if not re.search(r'\b(?:fall|falls|fell|drop|drops|dropped)\b', t):
         return False
-    return bool(re.search(r'\b(?:all|every|whole|entire)\b', t)) or "market" in t
+    if re.search(r'\b(?:all|every|whole|entire)\b', t):
+        return True
+    return bool(
+        re.search(r'market\s+(?:fall|falls|fell|drop|drops|dropped|decline|crash|collapse)', t)
+        or re.search(r'(?:whole|entire|broad|the)\s+market', t)
+        or 'market-wide' in t
+    )
 
 
 def parse_case(text: str):
