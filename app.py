@@ -52,7 +52,7 @@ st.markdown(
         --tt-orange: #FC8E35; /* orange accent (from logo) */
         --tt-teal-soft: #E3F2EE;
       }
-      .block-container {padding-top: 4.6rem; max-width: 780px;}
+      .block-container {padding-top: 1rem; max-width: 780px;}
 
       /* Header: logo featured prominently, centred at the top */
       .tt-header {
@@ -95,6 +95,9 @@ st.markdown(
       /* Wrap long answers, no horizontal overflow */
       [data-testid="stChatMessage"], .stMarkdown {overflow-wrap: anywhere;}
       .stMarkdown table {width: 100%;}
+
+      /* Hide Streamlit's default chrome (toolbar, menu, footer) */
+      [data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer {display: none !important;}
     </style>
 
     <div class="tt-header">

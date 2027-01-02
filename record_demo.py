@@ -151,44 +151,37 @@ def record_video() -> None:
     try:
         page.goto(APP_URL, wait_until="networkidle")
         page.wait_for_selector(CHAT_INPUT, timeout=30000)
-        time.sleep(2.5)  # landing + logo + suggested questions
+        time.sleep(2.0)  # landing + logo + suggested questions
 
-        # 1) Default £100 case (auto-loaded)
+        # 1) Default £100 case (click a suggested question)
         click_suggestion(page, CASE_QUESTION)
         wait_for_text(page, "concentration risk")
-        time.sleep(5.5)  # hold on the £50 vs £90 analysis table
+        time.sleep(4.5)  # hold on the £50 vs £90 analysis table
 
-        # 2) Follow-up (continuous questioning)
+        # 2) Follow-up (self-typed question)
         fill_input(page, FOLLOW_UP)
-        time.sleep(1.0)
+        time.sleep(0.8)
         submit(page)
         wait_for_text(page, "company-specific risk")
-        time.sleep(4.0)
-
-        # 3) Recalculate when numbers change
-        fill_input(page, "What if Company A fell 30% instead?")
-        time.sleep(1.0)
-        submit(page)
-        wait_for_text(page, "£94")
-        time.sleep(4.0)
-
-        # 4) Personalised explanation — Beginner
-        fill_input(page, REDUCE_RISK)
-        time.sleep(1.0)
-        submit(page)
-        wait_for_text(page, "eggs in one basket")
         time.sleep(3.5)
 
-        # 5) Personalised explanation — Advanced (switch level)
-        set_level(page, "Advanced")
-        time.sleep(1.0)
+        # 3) Personalised explanation — Beginner
         fill_input(page, REDUCE_RISK)
-        time.sleep(1.0)
+        time.sleep(0.8)
+        submit(page)
+        wait_for_text(page, "eggs in one basket")
+        time.sleep(3.0)
+
+        # 4) Personalised explanation — Advanced (switch level)
+        set_level(page, "Advanced")
+        time.sleep(0.8)
+        fill_input(page, REDUCE_RISK)
+        time.sleep(0.8)
         submit(page)
         wait_for_text(page, "covariances")
-        time.sleep(4.0)
+        time.sleep(3.5)
 
-        time.sleep(2.0)  # clean final hold
+        time.sleep(1.5)  # clean final hold
     finally:
         context.close()  # flushes the video
         browser.close()
